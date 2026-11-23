@@ -1,0 +1,13 @@
+{
+  "name": "editor",
+  "projectType": "application",
+  "root": "apps/editor",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo run --manifest-path apps/editor/Cargo.toml -- --repo ."
+      }
+    }
+  }
+}

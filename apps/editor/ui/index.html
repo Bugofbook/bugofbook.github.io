@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BugofBook 文章工作室</title>
+    <style>
+      :root {
+        font-family: 'Source Sans 3', 'Noto Sans TC', sans-serif;
+        color: #263744;
+        background: #edf2f5;
+        font-size: 15px;
+        --line: #cedae2;
+        --blue: #255d86;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: white;
+        color: #263744;
+        border-radius: 6px;
+        padding: 8px 13px;
+      }
+      button:hover {
+        background: #e8f1f8;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      button.primary {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      :focus-visible {
+        outline: 3px solid #85bde0;
+        outline-offset: 2px;
+      }
+      input,
+      select {
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        min-width: 0;
+        background: white;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        background: #24445d;
+        color: white;
+      }
+      h1 {
+        font-size: 21px;
+        margin: 0;
+        font-weight: 600;
+      }
+      header small {
+        color: #d3e1ec;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        min-height: calc(100vh - 72px);
+      }
+      aside {
+        padding: 20px 16px;
+        border-right: 1px solid var(--line);
+        background: #f8fafc;
+      }
+      label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      select,
+      #search {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .task-create {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 24px;
+      }
+      .task-create input {
+        width: 100%;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 20px 0 12px;
+      }
+      .files {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 12px;
+        max-height: 60vh;
+        overflow: auto;
+      }
+      .files button {
+        border: 0;
+        text-align: left;
+        background: transparent;
+        padding: 10px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .files button.active {
+        background: #dae9f5;
+        color: #174f78;
+      }
+      .files small {
+        display: block;
+        color: #697b88;
+        font-size: 11px;
+        margin-top: 4px;
+      }
+      main {
+        padding: 24px;
+        min-width: 0;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .toolbar strong {
+        flex: 1;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+      }
+      #status {
+        font-size: 13px;
+        color: #586b78;
+      }
+      .panes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+        gap: 18px;
+      }
+      #content {
+        display: block;
+        width: 100%;
+        min-height: 66vh;
+        resize: vertical;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        line-height: 1.8;
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: 14px;
+        tab-size: 2;
+      }
+      .preview {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 20px;
+        min-width: 0;
+      }
+      .preview h2 {
+        margin-top: 0;
+      }
+      .preview p {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #586b78;
+      }
+      #preview-link {
+        display: inline-block;
+        color: var(--blue);
+        margin: 10px 0;
+      }
+      #log {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 45vh;
+        overflow: auto;
+        font-size: 12px;
+        color: #526574;
+      }
+      #notice {
+        white-space: pre-wrap;
+        line-height: 1.6;
+        padding: 12px 16px;
+        background: #fff2df;
+        border-left: 4px solid #b87925;
+        margin-bottom: 18px;
+      }
+      #notice:empty {
+        display: none;
+      }
+      .create-article {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 14px 0;
+      }
+      #new-name {
+        flex: 1;
+      }
+      #task-info {
+        white-space: pre-wrap;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #697b88;
+        overflow-wrap: anywhere;
+      }
+      #empty {
+        padding: 70px 20px;
+        text-align: center;
+        color: #586b78;
+      }
+      .recovery {
+        margin: 10px 0;
+        display: flex;
+        gap: 8px;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        max-width: 580px;
+        width: 90%;
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #24445d66;
+      }
+      dialog textarea {
+        width: 100%;
+        height: 250px;
+      }
+      a {
+        color: var(--blue);
+      }
+      @media (max-width: 1050px) {
+        .panes {
+          grid-template-columns: 1fr;
+        }
+        .preview {
+          min-height: 150px;
+        }
+      }
+      @media (max-width: 650px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-right: 0;
+        }
+        .files {
+          max-height: 200px;
+        }
+        main {
+          padding: 14px;
+        }
+        header {
+          padding: 16px;
+        }
+        header small {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>BugofBook 文章工作室</h1>
+      <small>本機寫作空間</small>
+    </header>
+    <div class="workspace">
+      <aside>
+        <label for="task">寫作任務</label
+        ><select id="task">
+          <option value="">選擇任務</option>
+        </select>
+        <div class="task-create">
+          <input
+            id="task-name"
+            placeholder="新任務名稱"
+            aria-label="新任務名稱"
+          /><button id="create-task">建立</button>
+        </div>
+        <div id="task-info"></div>
+        <h2>文章</h2>
+        <input
+          id="search"
+          type="search"
+          placeholder="搜尋檔名或路徑"
+          aria-label="搜尋文章"
+        />
+        <div class="files" id="files"></div>
+      </aside>
+      <main>
+        <div id="notice" role="alert"></div>
+        <div class="create-article">
+          <select id="source" aria-label="文章來源">
+            <option value="0">部落格</option>
+            <option value="1">站內文件</option>
+            <option value="2">React 筆記</option>
+          </select>
+          <input
+            id="new-name"
+            placeholder="新文章檔名，例如 2026-11-23-notes"
+            aria-label="新文章檔名"
+          /><button id="create-article">新增文章</button>
+        </div>
+        <div id="empty">建立或選擇寫作任務，再開啟文章開始編輯。</div>
+        <section id="document" hidden>
+          <div class="toolbar">
+            <strong id="path"></strong
+            ><span id="status" aria-live="polite"></span
+            ><button id="reload">重新讀取</button
+            ><button id="image">加入圖片</button
+            ><button class="primary" id="save">儲存文章</button>
+          </div>
+          <div id="recovery" class="recovery" hidden>
+            <button id="recover">查看恢復草稿</button>
+          </div>
+          <div class="panes">
+            <textarea
+              id="content"
+              spellcheck="false"
+              aria-label="MDX 原始碼"
+            ></textarea>
+            <div class="preview">
+              <h2>Docusaurus 預覽</h2>
+              <p>
+                儲存後可在網站中檢查文章、圖片和 MDX
+                元件。首次啟動會安裝此任務的 npm 依賴。
+              </p>
+              <button id="preview">啟動預覽</button>
+              <button id="stop">停止預覽</button><br />
+              <a id="preview-link" target="_blank" rel="noopener" hidden
+                >開啟網站預覽</a
+              >
+              <label for="preview-path">文章網址路徑</label
+              ><input
+                id="preview-path"
+                value="/"
+                placeholder="/blog/文章網址"
+              />
+              <pre id="log" aria-live="polite"></pre>
+            </div>
+          </div>
+        </section>
+        <input
+          type="file"
+          id="file"
+          accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
+          hidden
+        />
+      </main>
+    </div>
+    <dialog id="draft-dialog">
+      <h2>恢復草稿</h2>
+      <p>可將草稿套回編輯區。若磁碟內容已改變，請先比較並整合。</p>
+      <textarea
+        id="draft-content"
+        readonly
+        aria-label="恢復草稿內容"
+      ></textarea>
+      <p>
+        <button id="apply-draft">套用草稿</button>
+        <button id="close-draft">關閉</button>
+      </p>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const token = '__TOKEN__';
+      let task = '',
+        path = '',
+        version = '',
+        savedContent = '',
+        articles = [],
+        tasks = [],
+        draft = null;
+      let revision = 0,
+        timer,
+        previewUrl = '',
+        loading = false,
+        crlf = false;
+      let draftChain = Promise.resolve();
+      const dirty = () => path && $('content').value !== savedContent;
+      function notice(message = '') {
+        $('notice').textContent = message;
+      }
+      async function api(action, values = {}) {
+        const response = await fetch('/api', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-editor-token': token,
+          },
+          body: JSON.stringify({ action, ...values }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || '操作失敗');
+        return result;
+      }
+      function snapshot() {
+        return {
+          task,
+          path,
+          content: crlf
+            ? $('content').value.replace(/\n/g, '\r\n')
+            : $('content').value,
+          version,
+        };
+      }
+      function backup() {
+        if (!path) return Promise.resolve();
+        const data = snapshot();
+        draftChain = draftChain.catch(() => {}).then(() => api('draft', data));
+        return draftChain;
+      }
+      function localBackup() {
+        if (path)
+          localStorage.setItem(
+            'article-editor:' + task + ':' + path,
+            JSON.stringify(snapshot()),
+          );
+      }
+      function editing() {
+        revision++;
+        $('status').textContent = dirty() ? '尚未儲存' : '已存檔';
+        localBackup();
+        clearTimeout(timer);
+        timer = setTimeout(
+          () =>
+            backup()
+              .then(() => {
+                if (dirty())
+                  $('status').textContent = '草稿已備份，文章尚未儲存';
+              })
+              .catch((e) => notice(e.message)),
+          700,
+        );
+      }
+      async function leaveArticle() {
+        clearTimeout(timer);
+        if (dirty()) await backup();
+        await draftChain.catch(() => {});
+      }
+      function renderFiles() {
+        $('files').replaceChildren();
+        const query = $('search').value.toLowerCase();
+        for (const item of articles.filter((a) =>
+          a.path.toLowerCase().includes(query),
+        )) {
+          const button = document.createElement('button');
+          button.className = item.path === path ? 'active' : '';
+          button.textContent = item.name;
+          const detail = document.createElement('small');
+          detail.textContent = item.path.startsWith('software-docs')
+            ? 'React 筆記'
+            : item.path.includes('/blog/')
+              ? '部落格'
+              : '站內文件';
+          button.append(detail);
+          button.onclick = () => guarded(() => openArticle(item.path));
+          $('files').append(button);
+        }
+      }
+      async function openArticle(nextPath) {
+        await leaveArticle();
+        const result = await api('read', { task, path: nextPath });
+        path = nextPath;
+        version = result.version;
+        crlf = result.content.includes('\r\n');
+        savedContent = result.content.replace(/\r\n/g, '\n');
+        $('content').value = result.content;
+        $('path').textContent = path;
+        $('status').textContent = '已存檔';
+        $('document').hidden = false;
+        $('empty').hidden = true;
+        draft = await api('recover', { task, path });
+        const local = localStorage.getItem(
+          'article-editor:' + task + ':' + path,
+        );
+        if (local) {
+          try {
+            draft = JSON.parse(local);
+          } catch {}
+        }
+        $('recovery').hidden =
+          !draft || draft.content.replace(/\r\n/g, '\n') === savedContent;
+        $('preview-path').value = path.includes('/docs/')
+          ? '/docs/' +
+            path
+              .split('/docs/')[1]
+              .replace(/\.(md|mdx)$/, '')
+              .replace(/\/index$/, '')
+          : path.startsWith('software-docs/')
+            ? '/react-docs/' +
+              path
+                .split('/')
+                .pop()
+                .replace(/\.(md|mdx)$/, '')
+            : '/blog';
+        updatePreviewLink();
+        renderFiles();
+        notice();
+      }
+      async function selectTask(id) {
+        await leaveArticle();
+        task = id;
+        path = '';
+        version = '';
+        savedContent = '';
+        draft = null;
+        $('document').hidden = true;
+        $('empty').hidden = false;
+        localStorage.setItem('article-editor-task', task);
+        articles = task ? await api('articles', { task }) : [];
+        const info = tasks.find((t) => t.id === task);
+        $('task-info').textContent = info
+          ? info.branch + '\n' + info.directory
+          : '';
+        renderFiles();
+      }
+      async function loadTasks(selected = '') {
+        tasks = await api('tasks');
+        $('task').replaceChildren(new Option('選擇任務', ''));
+        tasks.forEach((t) => $('task').add(new Option(t.name, t.id)));
+        $('task').value = tasks.some((t) => t.id === selected) ? selected : '';
+        await selectTask($('task').value);
+      }
+      async function guarded(operation) {
+        if (loading) return;
+        loading = true;
+        const controls = [
+          ...document.querySelectorAll('button,select,input,textarea'),
+        ];
+        controls.forEach((b) => (b.disabled = true));
+        try {
+          await operation();
+        } catch (e) {
+          notice(e.message);
+        } finally {
+          loading = false;
+          controls.forEach((b) => (b.disabled = false));
+        }
+      }
+      $('task').onchange = () => guarded(() => selectTask($('task').value));
+      $('create-task').onclick = () =>
+        guarded(async () => {
+          notice('正在建立獨立工作目錄與文件子模組…');
+          const result = await api('create_task', {
+            name: $('task-name').value,
+          });
+          $('task-name').value = '';
+          await loadTasks(result.id);
+          notice();
+        });
+      $('search').oninput = renderFiles;
+      $('create-article').onclick = () =>
+        guarded(async () => {
+          if (!task) throw new Error('請先建立或選擇寫作任務');
+          const result = await api('create_article', {
+            task,
+            source: Number($('source').value),
+            name: $('new-name').value,
+          });
+          articles = await api('articles', { task });
+          $('new-name').value = '';
+          await openArticle(result.path);
+        });
+      $('content').oninput = editing;
+      $('save').onclick = () =>
+        guarded(async () => {
+          clearTimeout(timer);
+          await draftChain.catch(() => {});
+          const data = snapshot(),
+            currentRevision = revision;
+          const result = await api('save', data);
+          version = result.version;
+          savedContent = data.content.replace(/\r\n/g, '\n');
+          localStorage.removeItem('article-editor:' + task + ':' + path);
+          $('status').textContent = dirty() ? '尚未儲存' : '已存檔';
+          $('recovery').hidden = true;
+          notice(result.warning || '');
+          if (revision !== currentRevision) {
+            localBackup();
+            await backup();
+          }
+        });
+      $('reload').onclick = () => guarded(() => openArticle(path));
+      $('recover').onclick = () => {
+        $('draft-content').value = draft.content;
+        $('draft-dialog').showModal();
+      };
+      $('close-draft').onclick = () => $('draft-dialog').close();
+      $('apply-draft').onclick = () => {
+        if (draft.version !== version)
+          notice(
+            '磁碟內容與草稿起點不同。請整合內容後儲存，磁碟版本會保留到儲存時。',
+          );
+        $('content').value = draft.content;
+        $('draft-dialog').close();
+        editing();
+      };
+      $('image').onclick = () => $('file').click();
+      $('file').onchange = () =>
+        guarded(async () => {
+          const file = $('file').files[0];
+          $('file').value = '';
+          if (!file) return;
+          if (file.size > 10 * 1024 * 1024) throw new Error('圖片上限為 10 MB');
+          const result = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = () =>
+              reject(new Error('讀取圖片失敗，請重新選擇檔案'));
+            reader.readAsDataURL(file);
+          });
+          const image = await api('image', {
+            task,
+            path,
+            name: file.name,
+            data: result,
+          });
+          $('content').setRangeText(
+            image.markdown,
+            $('content').selectionStart,
+            $('content').selectionEnd,
+            'end',
+          );
+          editing();
+          $('file').value = '';
+        });
+      function updatePreviewLink() {
+        const route = $('preview-path').value;
+        $('preview-link').href =
+          previewUrl +
+          (route.startsWith('/') && !route.startsWith('//') ? route : '/');
+      }
+      function showPreview(result) {
+        if (result.task && result.task !== task) {
+          $('log').textContent =
+            '另一個寫作任務正在預覽。啟動會切換至目前任務。';
+          $('preview-link').hidden = true;
+          return;
+        }
+        const labels = {
+          starting: '正在安裝依賴或啟動預覽',
+          ready: '預覽已就緒',
+          failed: '預覽已停止，請查看紀錄',
+          stopped: '預覽已停止',
+        };
+        $('log').textContent =
+          (labels[result.state] || result.state) +
+          '\n' +
+          (result.log || '').replace(/\x1b\[[0-9;]*m/g, '');
+        previewUrl = result.url || '';
+        $('preview-link').hidden = result.state !== 'ready';
+        updatePreviewLink();
+      }
+      $('preview').onclick = () =>
+        guarded(async () => showPreview(await api('preview', { task })));
+      $('stop').onclick = () =>
+        guarded(async () => showPreview(await api('stop_preview')));
+      $('preview-path').oninput = updatePreviewLink;
+      setInterval(() => {
+        if (task && !loading)
+          api('preview_status')
+            .then(showPreview)
+            .catch(() => {});
+      }, 2500);
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty()) {
+          localBackup();
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+      guarded(() =>
+        loadTasks(localStorage.getItem('article-editor-task') || ''),
+      );
+    </script>
+  </body>
+</html>

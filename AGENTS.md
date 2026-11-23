@@ -8,6 +8,7 @@
 - `apps/website/src/pages/` 放首頁與自訂頁面。共用 UI 位於 `src/components/`、`src/entities/`、`src/features/` 和 `src/widgets/`，皆相對於 `apps/website/`。
 - `apps/website/blog/`、`apps/website/docs/` 分別放部落格和站內文件。`apps/website/static/` 放靜態資源。
 - `software-docs/` 是私有 Git 子模組，其中的 `react-docs/` 對應網站的 `/react-docs`。更新子模組指標時，確認鎖定的 commit 已推到文件 repo，讓 CI 可以取得同一版內容。
+- `apps/editor/` 是 Rust 本機文章編輯器，操作獨立 clone 中的文章。啟動和恢復草稿流程見 `apps/editor/README.md`。
 - `package.json` 和 `package-lock.json` 管理工作區的 npm 依賴。Nx 的網站目標定義在 `apps/website/project.json`。
 
 ## 本機開發與驗證
@@ -29,6 +30,14 @@ git diff --check
 ```
 
 正式建置輸出到 `dist/apps/website/`。變更依賴時一起更新 `package-lock.json`，並以 CI 使用的 `npm ci --legacy-peer-deps` 驗證乾淨安裝。
+
+編輯器的開發驗證指令：
+
+```sh
+cargo run --manifest-path apps/editor/Cargo.toml -- --repo .
+cargo test --manifest-path apps/editor/Cargo.toml
+cargo clippy --manifest-path apps/editor/Cargo.toml -- -D warnings
+```
 
 ## 提交與發布
 
