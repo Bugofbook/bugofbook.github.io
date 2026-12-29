@@ -6,7 +6,7 @@ const config: Config = {
   title: 'BugofBook\'s website',
   favicon: 'https://github.com/bugofbook.png',
 
-  url: 'https://bugofbook.github.io',
+  url: 'https://bugofbook.com',
   baseUrl: '/',
   projectName: 'bugofbook.github.io',
   organizationName: 'bugofbook',
